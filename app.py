@@ -1,39 +1,59 @@
 import streamlit as st
 import tensorflow as tf
 import numpy as np
-
-from tensorflow.keras.preprocessing import image
 from PIL import Image
 
-model = tf.keras.models.load_model('chest_xray_model.h5')
+st.set_page_config(page_title="Chest X-Ray Pneumonia Classifier")
 
-CLASS_NAMES = ['NORMAL', 'PNEUMONIA']
+model = tf.keras.models.load_model("best_resnet50_model.keras")
 
-st.title("CHEST X-RAY PNEUMONIA DETECTION")
+st.title("Chest X-Ray Pneumonia Detection")
 
-uploaded_file = st.file_uploader('Upload a Chest X-ray Image', type=['jpg', 'jpeg', 'png'])
-if uploaded_file is not None:
-    image = Image.open(uploaded_file).convert("RGB")
-    st.image(image, caption="Uploaded Image", use_container_width=True)
+uploaded = st.file_uploader("Upload Chest X-Ray Image", type=["jpg","jpeg","png"])
 
-    image = image.resize((150, 150))
-    image_array = np.array(image)/255
-    image_array = np.expand_dims(image_array, axis=0)
+if uploaded:
+    img = Image.open(uploaded).convert("RGB")
+    st.image(img, use_container_width=True)
 
-    prediction = model.predict(image_array)
-    class_label = "PNEUMONIA" if prediction[0][0] > 0.5 else "NORMAL"
+    img = img.resize((224,224))
+    img_arr = np.array(img) / 255.0
+    img_arr = np.expand_dims(img_arr, axis=0)
 
-    st.markdown(f'### Prediction: {class_label}')
-    st.markdown(f'**Accuracy:** {prediction[0][0]*100:.2f}%')
+    pred = model.predict(img_arr)[0][0]
+    class_label = "PNEUMONIA" if pred > 0.5 else "NORMAL"
+
+    st.markdown(f"""
+    <div style= 'font-size:30px; padding:10px; text-align:center'>
+    <b>Prediction Result</b>
+    </div>
+    """, unsafe_allow_html=True)
+
+    if pred > 0.5:
+        confidence = pred
+        st.markdown(f"""
+        <div style='padding:10px; background-color: #FF746C; color:white; text-align:center; border-radius:5px'>
+            <h3>{class_label}</h3>
+            <p><b>Confidence: {round(confidence*100, 2)}%</b></p>
+        </div>
+        """, unsafe_allow_html=True)
+    else:
+        confidence = 1 - pred        
+        st.markdown(f"""
+        <div style='padding:10px; background-color: #459943; color:white; text-align:center; border-radius:5px'>
+            <h3>{class_label}</h3>
+            <p><b>Confidence: {round(confidence*100, 2)}%</b></p>
+        </div>
+        """, unsafe_allow_html=True)
 
 st.markdown("""
 <hr>
-<div style='text-align: center; color: gray;'>
-    <h4>Group AOL Deep Learning BINUS University:</h4>
-    <p>Meghan Hillary Mardjohan - 2702223443<br>
-    Jason Emanuel Halim - 2702242410<br>
-    Kayla Aurelia Susanto - 2702241074</p>
-    <p style='font-size:14px;'>Bina Nusantara University<br>Chest X-Ray Pneumonia Classification Project</p>
+<div style='text-align:center; color:gray;'>
+<h4>Group 7 AOL Deep Learning BINUS University</h4>
+<p>
+Meghan Hillary Mardjohan - 2702223443<br>
+Jason Emanuel Halim - 2702242410<br>
+Kayla Aurelia Susanto - 2702241074
+</p>
+<p style='font-size:14px; color:gray;'>Chest X-Ray Pneumonia Detection Project</p>
 </div>
 """, unsafe_allow_html=True)
-
