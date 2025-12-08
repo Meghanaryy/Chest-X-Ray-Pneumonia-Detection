@@ -54,6 +54,6 @@ Meghan Hillary Mardjohan - 2702223443<br>
 Jason Emanuel Halim - 2702242410<br>
 Kayla Aurelia Susanto - 2702241074
 </p>
-<p style='font-size:14px; color:gray;'>Chest X-Ray Pneumonia Classification Project</p>
+<p style='font-size:14px; color:gray;'>Chest X-Ray Pneumonia Detection Project</p>
 </div>
 """, unsafe_allow_html=True)
