@@ -31,7 +31,7 @@ if uploaded:
     if pred > 0.5:
         confidence = pred
         st.markdown(f"""
-        <div style='padding:10px; background-color: ##6BC76B; color:white; text-align:center; border-radius:5px'>
+        <div style='padding:10px; background-color: #6BC76B; color:white; text-align:center; border-radius:5px'>
             <h3>{class_label}</h3>
             <p><b>Confidence: {round(confidence*100, 2)}%</b></p>
         </div>
